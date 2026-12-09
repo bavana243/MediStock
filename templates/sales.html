@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Sales - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">TRANSACTIONS</span><h1>Sales Management</h1><p>Record sales using first-expiring, first-out stock allocation.</p></div>
+  <span class="header-status-pill"><span></span> FEFO enabled</span>
+</header>
+
+<div class="row g-3 sales-layout">
+  <div class="col-xl-4">
+    <section class="card sale-form-card">
+      <div class="form-card-heading"><span class="form-heading-icon" aria-hidden="true">↗</span><div><h2>Record a sale</h2><p>Stock is assigned from eligible batches.</p></div></div>
+      <div class="card-body">
+        <form method="post" id="saleForm">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <input type="hidden" name="request_token" value="{{ request_token }}">
+          <div class="mb-3"><label class="form-label" for="saleMedicine">Medicine</label><select class="form-select" name="medicine_id" id="saleMedicine" required><option value="">Select medicine</option>{% for medicine in medicines %}<option value="{{ medicine.id }}">{{ medicine.name }} ({{ medicine.available_quantity }} available)</option>{% endfor %}</select></div>
+          <div class="mb-3"><label class="form-label" for="saleQuantity">Quantity</label><input class="form-control" name="quantity" id="saleQuantity" type="number" min="1" required></div>
+          <div class="mb-4"><label class="form-label" for="saleDate">Sale date</label><input class="form-control" name="sale_date" id="saleDate" type="date" value="{{ today or '' }}"></div>
+          <button class="btn btn-primary w-100" id="recordSaleButton" type="submit">Record sale</button>
+        </form>
+      </div>
+      <div class="sale-form-footnote"><span aria-hidden="true">✓</span> Sale and stock updates are recorded together.</div>
+    </section>
+  </div>
+
+  <div class="col-xl-8">
+    <section class="table-card sales-table-card">
+      <div class="table-toolbar"><div><h2>Recent sales</h2><p>Transaction history by medicine and batch</p></div><span class="table-toolbar-icon" aria-hidden="true">▤</span></div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Date</th><th>Medicine</th><th>Batch</th><th>Quantity</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for sale in sales %}
+            <tr><td>{{ sale.sale_date }}</td><td><strong class="medicine-name">{{ sale.medicine.name }}</strong></td><td><span class="table-tag">{{ sale.batch.batch_number }}</span></td><td>{{ sale.quantity }}</td><td class="price-cell">{{ "%.2f"|format(sale.total_amount) }}</td></tr>
+            {% else %}
+            <tr><td colspan="5" class="table-empty-state"><span class="empty-state-icon" aria-hidden="true">↗</span><strong>No sales recorded</strong><span>Completed transactions will appear here.</span></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

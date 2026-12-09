@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page not found - MediStock{% endblock %}
+{% block content %}
+<section class="not-found-page">
+  <span class="not-found-code">404</span>
+  <span class="page-eyebrow">PAGE NOT FOUND</span>
+  <h1>We can’t find that page</h1>
+  <p>The address may be outdated, or the page may have moved.</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Return to dashboard</a>
+</section>
+{% endblock %}

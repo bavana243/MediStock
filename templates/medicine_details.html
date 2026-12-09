@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ medicine.name }} - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">MEDICINE DETAILS</span><h1>{{ medicine.name }}</h1><p>Medicine ID #{{ medicine.id }} <span class="heading-separator">·</span> {{ medicine.category }}</p></div>
+  <div class="page-actions">
+    <a class="btn btn-outline-secondary" href="{{ url_for('medicines.index') }}">Back to inventory</a>
+    <a class="btn btn-primary" href="{{ url_for('medicines.edit', medicine_id=medicine.id) }}">Edit medicine</a>
+  </div>
+</header>
+
+<section class="detail-stats" aria-label="Medicine summary">
+  <article class="detail-stat"><span class="detail-stat-icon detail-blue" aria-hidden="true">▦</span><div><small>Available stock</small><strong>{{ medicine.available_quantity }}</strong></div></article>
+  <article class="detail-stat"><span class="detail-stat-icon detail-green" aria-hidden="true">↗</span><div><small>Selling price</small><strong>{{ "%.2f"|format(medicine.selling_price) }}</strong></div></article>
+  <article class="detail-stat"><span class="detail-stat-icon detail-amber" aria-hidden="true">⌖</span><div><small>Reorder level</small><strong>{{ medicine.reorder_level }}</strong></div></article>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <section class="card detail-card">
+      <div class="form-card-heading"><span class="form-heading-icon" aria-hidden="true">▤</span><div><h2>Product information</h2><p>Core medicine and pricing details.</p></div></div>
+      <div class="card-body">
+        <dl class="detail-list">
+          <div><dt>Medicine ID</dt><dd>{{ medicine.id }}</dd></div>
+          <div><dt>Category</dt><dd>{{ medicine.category }}</dd></div>
+          <div><dt>Manufacturer</dt><dd>{{ medicine.manufacturer }}</dd></div>
+          <div><dt>Unit</dt><dd>{{ medicine.unit }}</dd></div>
+          <div><dt>Purchase price</dt><dd>{{ medicine.purchase_price }}</dd></div>
+          <div><dt>Selling price</dt><dd>{{ medicine.selling_price }}</dd></div>
+          <div class="detail-description"><dt>Description</dt><dd>{{ medicine.description or '-' }}</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    <section class="card delete-card">
+      <div class="form-card-heading"><span class="form-heading-icon delete-icon" aria-hidden="true">!</span><div><h2>Delete medicine</h2><p>Inventory record removal</p></div></div>
+      <div class="card-body">
+        <p class="delete-warning">Deletion is blocked while batches or sales are linked.</p>
+        <form method="post" action="{{ url_for('medicines.delete', medicine_id=medicine.id) }}" onsubmit="return confirm('Delete this medicine?')">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <button class="btn btn-outline-danger w-100" type="submit">Delete medicine</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

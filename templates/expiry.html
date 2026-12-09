@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Expiry Monitoring - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">PRODUCT SAFETY</span><h1>Expiry Monitoring</h1><p>Review batch shelf-life, stock on hand, and estimated expiry risk.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('reports.export', report_name='expiry') }}">Export expiry report</a>
+</header>
+
+<section class="table-card expiry-table-card">
+  <div class="table-toolbar"><div><h2>Batch expiry overview</h2><p>Risk and estimated unsold units are calculated from current stock.</p></div><span class="table-toolbar-icon" aria-hidden="true">◷</span></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Medicine</th><th>Batch</th><th>Expiry date</th><th>Available</th><th>Risk</th><th>Estimated unsold</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><strong class="medicine-name">{{ row.batch.medicine.name }}</strong></td>
+          <td><span class="table-tag">{{ row.batch.batch_number }}</span></td>
+          <td>{{ row.batch.expiry_date }}</td>
+          <td>{{ row.batch.available_quantity }}</td>
+          <td><span class="badge risk-{{ row.risk|lower }}">{{ row.risk }}</span></td>
+          <td><strong>{{ row.estimated_unsold }}</strong></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="table-empty-state"><span class="empty-state-icon" aria-hidden="true">◷</span><strong>No batches with stock</strong><span>Batch expiry information will appear here.</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<p class="page-footnote"><span aria-hidden="true">ⓘ</span> Risk uses remaining days and remaining quantity. Estimated unsold requires a sales history; when unavailable, it uses zero demand and should be treated cautiously.</p>
+{% endblock %}

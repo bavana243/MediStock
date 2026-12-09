@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Reports - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">DATA & EXPORTS</span><h1>Reports</h1><p>Download operational snapshots for review and record keeping.</p></div>
+</header>
+
+<section class="report-grid" aria-label="Available reports">
+  <article class="card report-card report-inventory">
+    <span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 5V3h8v2M8 10h8m-8 4h8m-8 3h5"></path></svg></span>
+    <span class="report-category">INVENTORY</span><h2>Inventory report</h2><p>Current stock and reorder levels across your medicine catalogue.</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('reports.export', report_name='inventory') }}">Download CSV <span aria-hidden="true">↓</span></a>
+  </article>
+  <article class="card report-card report-sales">
+    <span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path></svg></span>
+    <span class="report-category">TRANSACTIONS</span><h2>Sales report</h2><p>Sales history, quantities, and totals by medicine and batch.</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('reports.export', report_name='sales') }}">Download CSV <span aria-hidden="true">↓</span></a>
+  </article>
+  <article class="card report-card report-expiry">
+    <span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+    <span class="report-category">PRODUCT SAFETY</span><h2>Expiry report</h2><p>Active batch stock organized by expiry date and status.</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('reports.export', report_name='expiry') }}">Download CSV <span aria-hidden="true">↓</span></a>
+  </article>
+  <article class="card report-card report-movements">
+    <span class="report-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h13l-3-3m3 3-3 3M17 17H4l3 3m-3-3 3-3"></path></svg></span>
+    <span class="report-category">STOCK HISTORY</span><h2>Stock movements</h2><p>Recorded stock-in and stock-out movement history.</p>
+    <a class="btn btn-outline-primary" href="{{ url_for('reports.export', report_name='movements') }}">Download CSV <span aria-hidden="true">↓</span></a>
+  </article>
+</section>
+
+<section class="card report-predictions">
+  <div class="form-card-heading"><span class="form-heading-icon" aria-hidden="true">✦</span><div><h2>Demand prediction summary</h2><p>Forecasts generated from existing medicine sales history.</p></div></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Medicine</th><th>Current stock</th><th>7-day demand</th><th>30-day demand</th><th>Recommended reorder</th></tr></thead>
+      <tbody>
+        {% for prediction in predictions %}
+        <tr><td><strong class="medicine-name">{{ prediction.name }}</strong></td><td>{{ prediction.stock }}</td><td>{{ prediction.demand_7 }}</td><td>{{ prediction.demand_30 }}</td><td><strong>{{ prediction.recommended_reorder }}</strong></td></tr>
+        {% else %}
+        <tr><td colspan="5" class="table-empty-state"><span class="empty-state-icon" aria-hidden="true">✦</span><strong>No prediction data available</strong><span>Forecasts will appear when medicines are in the catalogue.</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

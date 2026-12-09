@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - MediStock{% endblock %}
+{% block content %}
+<style>
+  @import url("{{ url_for('static', filename='css/dashboard.css') }}");
+</style>
+<div class="dashboard-page">
+  <header class="dashboard-toolbar">
+    <form class="dashboard-search" method="get" action="{{ url_for('medicines.index') }}" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      <input type="search" name="search" placeholder="Search medicines..." aria-label="Search medicines">
+      <span class="search-hint" aria-hidden="true">Enter</span>
+    </form>
+    <a class="dashboard-notification" href="{{ url_for('reports.alerts') }}" aria-label="View stock alerts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+      {% if alerts %}<span class="notification-count">{{ alerts|length }}</span>{% endif %}
+    </a>
+    <div class="dashboard-user">
+      <span class="user-avatar">{{ session.get('full_name', 'A')[:1]|upper }}</span>
+      <span class="user-copy"><strong>{{ session.get('full_name', 'Administrator') }}</strong><small>Administrator</small></span>
+    </div>
+  </header>
+
+  <section class="welcome-banner" aria-labelledby="welcome-title">
+    <div class="welcome-copy">
+      <span class="welcome-kicker">MEDISTOCK OVERVIEW</span>
+      <h1 id="welcome-title">Good to see you, {{ session.get('full_name', 'Administrator') }}!</h1>
+      <p>Keep your pharmacy running smoothly with a clear view of inventory, demand, and expiry.</p>
+      <a class="welcome-action" href="{{ url_for('medicines.index') }}">View inventory <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <span class="art-orbit orbit-one"></span>
+      <span class="art-orbit orbit-two"></span>
+      <svg viewBox="0 0 180 150">
+        <rect x="25" y="46" width="130" height="82" rx="18"></rect>
+        <path d="M90 46v82"></path>
+        <path d="M66 70h-18M57 61v18M114 85h20"></path>
+        <circle cx="90" cy="24" r="10"></circle>
+        <path d="M90 8v7M74 24h7M99 24h7"></path>
+      </svg>
+    </div>
+  </section>
+
+  <section class="dashboard-stats" aria-label="Inventory statistics">
+    <article class="stat-card stat-blue">
+      <span class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path></svg>
+      </span>
+      <div><span class="stat-label">Total Medicines</span><strong>{{ summary.total_medicines }}</strong><small>In your catalogue</small></div>
+      <span class="stat-mark" aria-hidden="true">↗</span>
+    </article>
+    <article class="stat-card stat-green">
+      <span class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"></path></svg>
+      </span>
+      <div><span class="stat-label">Total Stock</span><strong>{{ summary.total_stock }}</strong><small>Units in active batches</small></div>
+      <span class="stat-mark" aria-hidden="true">↗</span>
+    </article>
+    <article class="stat-card stat-amber">
+      <span class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"></path><path d="M12 9v5m0 3h.01"></path></svg>
+      </span>
+      <div><span class="stat-label">Low Stock Items</span><strong>{{ summary.low_stock }}</strong><small>At or below reorder level</small></div>
+      <span class="stat-mark" aria-hidden="true">!</span>
+    </article>
+    <article class="stat-card stat-red">
+      <span class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM3 4h18v3H3zM9 11v6m6-6v6"></path></svg>
+      </span>
+      <div><span class="stat-label">Expired Medicines</span><strong>{{ expiry_summary.expired_batches }}</strong><small>Counts batches · {{ expiry_summary.expired_units }} units remaining</small></div>
+      <span class="stat-mark" aria-hidden="true">!</span>
+    </article>
+  </section>
+
+  <section class="dashboard-charts chart-primary" aria-label="Stock and demand charts">
+    <article class="dashboard-panel chart-panel">
+      <div class="panel-heading">
+        <div><span class="panel-eyebrow">INVENTORY</span><h2>Stock Distribution</h2><p>Available units by medicine</p></div>
+        <span class="panel-icon panel-icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path></svg></span>
+      </div>
+      <div class="chart-area">
+        {% if stock_distribution %}<canvas id="stockChart" role="img" aria-label="Available stock by medicine"></canvas>{% else %}<p class="empty-state">No medicine inventory to display.</p>{% endif %}
+      </div>
+    </article>
+    <article class="dashboard-panel chart-panel">
+      <div class="panel-heading">
+        <div><span class="panel-eyebrow">FORECAST</span><h2>AI Demand (7 Days)</h2><p>Predicted demand by medicine</p></div>
+        <span class="panel-icon panel-icon-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"></path></svg></span>
+      </div>
+      <div class="chart-area">
+        {% if predictions %}<canvas id="demandChart" role="img" aria-label="Predicted demand by medicine for the next seven days"></canvas>{% else %}<p class="empty-state">No medicines available for demand prediction.</p>{% endif %}
+      </div>
+    </article>
+  </section>
+
+  <section class="dashboard-charts chart-secondary" aria-label="Sales and low stock charts">
+    <article class="dashboard-panel chart-panel">
+      <div class="panel-heading">
+        <div><span class="panel-eyebrow">PERFORMANCE</span><h2>Sales Trend</h2><p>Units sold over the last 30 days</p></div>
+        <span class="panel-icon panel-icon-green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18V6m0 12h16M7 14l4-4 3 3 5-6"></path></svg></span>
+      </div>
+      <div class="chart-area chart-area-short">
+        {% if sales_trend.has_data %}<canvas id="salesTrendChart" role="img" aria-label="Units sold over the last 30 days"></canvas>{% else %}<p class="empty-state">No sales recorded in the last 30 days.</p>{% endif %}
+      </div>
+    </article>
+    <article class="dashboard-panel chart-panel">
+      <div class="panel-heading">
+        <div><span class="panel-eyebrow">REORDER WATCH</span><h2>Low-stock medicines</h2><p>Available units compared with reorder levels</p></div>
+        <span class="panel-icon panel-icon-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 16v-3m4 3V8m4 8v-5"></path></svg></span>
+      </div>
+      <div class="chart-area chart-area-short">
+        {% if low_stock_distribution %}<canvas id="lowStockChart" role="img" aria-label="Available units compared with reorder levels for low-stock medicines"></canvas>{% else %}<p class="empty-state">No medicines are at or below their reorder level.</p>{% endif %}
+      </div>
+    </article>
+  </section>
+
+  <section class="expiry-summary" aria-label="Expiry summary">
+    <article class="expiry-note expiry-soon">
+      <span class="expiry-indicator" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+      <div><span class="expiry-label">Batches expiring within 30 days</span><strong>{{ expiry_summary.expiring_batches }}</strong><small>{{ expiry_summary.expiring_units }} units remaining</small></div>
+    </article>
+    <article class="expiry-note expiry-past">
+      <span class="expiry-indicator" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"></path><path d="M12 9v5m0 3h.01"></path></svg></span>
+      <div><span class="expiry-label">Expired batches with stock</span><strong>{{ expiry_summary.expired_batches }}</strong><small>{{ expiry_summary.expired_units }} units remaining</small></div>
+    </article>
+  </section>
+
+  <section class="dashboard-bottom">
+    <article class="dashboard-panel table-panel">
+      <div class="panel-heading">
+        <div><span class="panel-eyebrow">LATEST ACTIVITY</span><h2>Recent sales</h2></div>
+        <a class="panel-link" href="{{ url_for('sales.index') }}">View sales <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="table-responsive">
+        <table class="table dashboard-table mb-0">
+          <caption class="visually-hidden">Recent sales, including sale date, medicine, quantity, and total amount</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Medicine</th><th scope="col">Quantity</th><th scope="col">Total</th></tr></thead>
+          <tbody>
+            {% for sale in sales %}
+            <tr><td>{{ sale.sale_date }}</td><td class="medicine-cell">{{ sale.medicine.name }}</td><td>{{ sale.quantity }}</td><td class="amount-cell">{{ "%.2f"|format(sale.total_amount) }}</td></tr>
+            {% else %}
+            <tr><td colspan="4" class="empty-table">No sales recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+    <article class="dashboard-panel alerts-panel">
+      <div class="panel-heading">
+        <div><span class="panel-eyebrow">NEEDS ATTENTION</span><h2>Important alerts</h2></div>
+        <a class="panel-link" href="{{ url_for('reports.alerts') }}">All alerts <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="dashboard-alert-list" role="list" aria-label="Active stock and expiry alerts">
+        {% for alert in alerts %}
+        <div class="dashboard-alert-row" role="listitem">
+          <span class="alert-dot" aria-hidden="true"></span>
+          <div>
+            <strong class="alert-badge{% if 'expired' in alert.type|lower %} alert-badge-danger{% elif 'low' in alert.type|lower %} alert-badge-warning{% else %} alert-badge-info{% endif %}">{{ alert.type }}</strong>
+            <span>{{ alert.medicine }}</span>
+            <small>{{ alert.action }}</small>
+          </div>
+        </div>
+        {% else %}
+        <p class="empty-state">No active alerts.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+window.stockDistribution={{ stock_distribution|tojson }};
+window.demandData={{ predictions|tojson }};
+window.salesTrend={{ sales_trend|tojson }};
+window.lowStockData={{ low_stock_distribution|tojson }};
+</script>
+{% endblock %}

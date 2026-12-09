@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Stock Alerts - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">ATTENTION REQUIRED</span><h1>Stock Alerts</h1><p>Inventory and expiry notifications that may need action.</p></div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('reports.index') }}">View reports</a>
+</header>
+
+<section class="table-card alerts-table-card">
+  <div class="table-toolbar"><div><h2>Current alerts</h2><p>Recommended actions based on your inventory.</p></div><span class="table-toolbar-icon alert-toolbar-icon" aria-hidden="true">!</span></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Type</th><th>Medicine</th><th>Batch</th><th>Message</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for alert in alerts %}
+        <tr>
+          <td><span class="badge text-bg-warning">{{ alert.type }}</span></td>
+          <td><strong class="medicine-name">{{ alert.medicine }}</strong></td>
+          <td>{% if alert.batch %}<span class="table-tag">{{ alert.batch }}</span>{% else %}<span class="text-secondary">-</span>{% endif %}</td>
+          <td>{{ alert.message }}</td>
+          <td><span class="alert-action">{{ alert.action }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="table-empty-state"><span class="empty-state-icon" aria-hidden="true">✓</span><strong>No active alerts</strong><span>Your current inventory has no alerts to show.</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

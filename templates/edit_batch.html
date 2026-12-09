@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit Batch - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">INVENTORY OPERATIONS</span><h1>Edit Batch</h1><p>{{ batch.medicine.name }} <span class="heading-separator">·</span> {{ batch.batch_number }}</p></div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('batches.index') }}">Back to batches</a>
+</header>
+<section class="form-card card">
+  <div class="form-card-heading"><span class="form-heading-icon" aria-hidden="true">✎</span><div><h2>Batch information</h2><p>Update identifying and expiry details for this batch.</p></div></div>
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="col-md-6"><label class="form-label" for="batch-number">Batch number</label><input id="batch-number" class="form-control" name="batch_number" value="{{ batch.batch_number }}" maxlength="80" required></div>
+      <div class="col-md-6"><label class="form-label" for="batch-price">Purchase price</label><input id="batch-price" class="form-control" name="purchase_price" type="number" step="0.01" min="0" max="99999999.99" value="{{ batch.purchase_price }}" required></div>
+      <div class="col-md-6"><label class="form-label" for="batch-manufacturing-date">Manufacturing date</label><input id="batch-manufacturing-date" class="form-control" name="manufacturing_date" type="date" value="{{ batch.manufacturing_date.isoformat() }}" required></div>
+      <div class="col-md-6"><label class="form-label" for="batch-expiry-date">Expiry date</label><input id="batch-expiry-date" class="form-control" name="expiry_date" type="date" value="{{ batch.expiry_date.isoformat() }}" required></div>
+      <div class="col-12 form-actions"><a class="btn btn-light" href="{{ url_for('batches.index') }}">Cancel</a><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

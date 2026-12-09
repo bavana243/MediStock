@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Inventory - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <span class="page-eyebrow">CATALOGUE</span>
+    <h1>Medicine Inventory</h1>
+    <p>Manage your medicines and keep stock levels in view.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-outline-primary" href="{{ url_for('bulk_import.index') }}">Bulk CSV import</a>
+    <a class="btn btn-primary" href="{{ url_for('medicines.add') }}">
+      <span class="button-symbol" aria-hidden="true">+</span> Add medicine
+    </a>
+  </div>
+</header>
+
+<form class="filter-bar inventory-filters" method="get" role="search">
+  <label class="filter-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+    <input class="form-control" name="search" value="{{ search }}" placeholder="Search by medicine name" aria-label="Search medicine">
+  </label>
+  <select class="form-select" name="category" aria-label="Filter by category">
+    <option value="">All categories</option>
+    {% for item in categories %}<option value="{{ item }}" {% if item==category %}selected{% endif %}>{{ item }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-outline-primary" type="submit">Apply filters</button>
+</form>
+
+<section class="table-card inventory-table-card">
+  <div class="table-toolbar">
+    <div><h2>Medicine catalogue</h2><p>{{ medicines|length }} medicines listed</p></div>
+    <span class="table-toolbar-icon" aria-hidden="true">▦</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Medicine ID</th><th>Medicine</th><th>Category</th><th>Manufacturer</th><th>Available stock</th><th>Reorder level</th><th>Selling price</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>
+        {% for medicine in medicines %}
+        <tr>
+          <td class="text-secondary">#{{ medicine.id }}</td>
+          <td><strong class="medicine-name">{{ medicine.name }}</strong></td>
+          <td><span class="table-tag">{{ medicine.category }}</span></td>
+          <td>{{ medicine.manufacturer }}</td>
+          <td><strong>{{ medicine.available_quantity }}</strong> <span class="text-secondary">units</span></td>
+          <td>{{ medicine.reorder_level }}</td>
+          <td class="price-cell">{{ "%.2f"|format(medicine.selling_price) }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('medicines.detail', medicine_id=medicine.id) }}">View details</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="table-empty-state"><span class="empty-state-icon" aria-hidden="true">▦</span><strong>No medicines found</strong><span>Try adjusting your search or filters.</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

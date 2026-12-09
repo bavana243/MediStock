@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Demand Prediction - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">PLANNING INSIGHTS</span><h1>AI Demand Prediction</h1><p>Local 7-day and 30-day medicine demand forecasts.</p></div>
+  <span class="forecast-badge"><span aria-hidden="true">✦</span> Local forecast</span>
+</header>
+
+<section class="prediction-note">
+  <span class="prediction-note-icon" aria-hidden="true">✦</span>
+  <div><strong>How forecasts are generated</strong><p>Forecast method is selected per medicine: Random Forest when sufficient daily sales history is available, otherwise a 7-day moving average. The method used for each medicine is shown in the table.</p></div>
+</section>
+
+<section class="table-card prediction-table-card">
+  <div class="table-toolbar"><div><h2>Medicine demand outlook</h2><p>Predicted demand and recommended replenishment</p></div><span class="table-toolbar-icon" aria-hidden="true">⌁</span></div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Medicine</th><th>Stock</th><th>7-day demand</th><th>30-day demand</th><th>Recommended reorder</th><th>Method</th></tr></thead>
+      <tbody>
+        {% for prediction in predictions %}
+        <tr>
+          <td><strong class="medicine-name">{{ prediction.name }}</strong></td>
+          <td>{{ prediction.stock }}</td>
+          <td><span class="forecast-value">{{ prediction.demand_7 }}</span></td>
+          <td><span class="forecast-value">{{ prediction.demand_30 }}</span></td>
+          <td><strong>{{ prediction.recommended_reorder }}</strong></td>
+          <td><span class="method-pill">{{ prediction.method }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="table-empty-state"><span class="empty-state-icon" aria-hidden="true">✦</span><strong>No medicines available</strong><span>Forecasts will appear when medicines are in the catalogue.</span></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if model_info.evaluations %}
+<section class="card evaluation-card mt-3">
+  <div class="form-card-heading"><span class="form-heading-icon" aria-hidden="true">⌁</span><div><h2>Model evaluation</h2><p>Historical validation metrics by medicine.</p></div></div>
+  <div class="evaluation-list">
+    {% for item in model_info.evaluations %}
+    <div class="evaluation-item"><strong>{{ item.medicine }}</strong><span>MAE <b>{{ item.mae }}</b></span><span>RMSE <b>{{ item.rmse }}</b></span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+<p class="page-footnote"><span aria-hidden="true">ⓘ</span> Reorder quantity = 30-day demand + {{ model_info.safety_stock_days }} days of safety stock - current stock, never below zero.</p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Login - MediStock{% endblock %}
+{% block content %}
+<section class="login-card card">
+  <div class="login-brand">
+    <span class="brand-mark" aria-hidden="true">+</span>
+    <span class="brand-name">Medi<span>Stock</span></span>
+  </div>
+  <div class="card-body">
+    <span class="page-eyebrow">PHARMACY MANAGEMENT</span>
+    <h1 class="h3 mb-2">Welcome back</h1>
+    <p class="login-intro">Sign in to continue to your inventory workspace.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="mb-3"><label class="form-label" for="login-username">Username</label><input id="login-username" class="form-control" name="username" autocomplete="username" required></div>
+      <div class="mb-4"><label class="form-label" for="login-password">Password</label><input id="login-password" class="form-control" type="password" name="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary w-100" type="submit">Sign in to MediStock</button>
+    </form>
+  </div>
+  <div class="login-footer"><span aria-hidden="true">✦</span> A clearer view of your pharmacy operations</div>
+</section>
+{% endblock %}

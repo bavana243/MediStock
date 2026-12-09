@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Bulk CSV Import - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div>
+    <span class="page-eyebrow">INVENTORY SETUP</span>
+    <h1>Bulk CSV import</h1>
+    <p>Preview and validate inventory files before adding any records.</p>
+  </div>
+</header>
+
+{% if preview %}
+<section class="card mb-4" aria-labelledby="preview-title">
+  <div class="table-toolbar">
+    <div>
+      <h2 id="preview-title">{{ "Medicine" if import_type == "medicines" else "Batch" }} import preview</h2>
+      <p>{{ valid_count }} valid row(s); {{ failed_count }} row(s) need correction</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th scope="col">CSV row</th>
+          {% for column in columns %}<th scope="col">{{ column }}</th>{% endfor %}
+          <th scope="col">Validation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td>{{ record.row_number }}</td>
+          {% for column in columns %}<td>{{ record.raw.get(column, "") }}</td>{% endfor %}
+          <td>
+            {% if record.errors %}
+            <span class="badge text-bg-danger">Failed</span>
+            <ul class="mb-0 mt-1 ps-3">
+              {% for error in record.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+            {% else %}
+            <span class="badge text-bg-success">Ready</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <p class="mb-0 text-muted small">Nothing is saved until you confirm. Only valid rows will be imported; failed rows will be reported.</p>
+    <div class="d-flex gap-2">
+      <a class="btn btn-light" href="{{ url_for('bulk_import.index') }}">Cancel</a>
+      {% if valid_count %}
+      <form method="post" action="{{ url_for('bulk_import.confirm') }}">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <input type="hidden" name="stage_token" value="{{ stage_token }}">
+        <button class="btn btn-primary" type="submit">Confirm import of {{ valid_count }} row(s)</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if result %}
+<section class="card mb-4" aria-labelledby="result-title">
+  <div class="table-toolbar">
+    <div>
+      <h2 id="result-title">Import results</h2>
+      <p>{{ result_rows|selectattr("status", "equalto", "Imported")|list|length }} imported; {{ result_rows|selectattr("status", "equalto", "Failed")|list|length }} failed</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th scope="col">CSV row</th><th scope="col">Record</th><th scope="col">Result</th><th scope="col">Details</th></tr></thead>
+      <tbody>
+        {% for record in result_rows %}
+        <tr>
+          <td>{{ record.row_number }}</td>
+          <td>{{ record.label }}</td>
+          <td><span class="badge {{ 'text-bg-success' if record.status == 'Imported' else 'text-bg-danger' }}">{{ record.status }}</span></td>
+          <td>{{ record.message }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body"><a class="btn btn-primary" href="{{ url_for('bulk_import.index') }}">Import another CSV</a></div>
+</section>
+{% endif %}
+
+{% if not preview and not result %}
+<div class="row g-3">
+  <div class="col-xl-6">
+    <section class="card h-100">
+      <div class="form-card-heading">
+        <span class="form-heading-icon" aria-hidden="true">1</span>
+        <div><h2>Import medicines</h2><p>Add new catalogue entries without replacing existing medicines.</p></div>
+      </div>
+      <div class="card-body">
+        <p class="small text-muted">Required headers:</p>
+        <code class="d-block mb-3">name,category,manufacturer,unit,purchase_price,selling_price,reorder_level</code>
+        <p class="small text-muted">Optional header: <code>description</code>. Category is free text. Prices may have up to two decimal places.</p>
+        <form method="post" action="{{ url_for('bulk_import.preview') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <input type="hidden" name="import_type" value="medicines">
+          <label class="form-label" for="medicine-csv">Medicine CSV file</label>
+          <input class="form-control mb-3" id="medicine-csv" name="csv_file" type="file" accept=".csv,text/csv" required>
+          <button class="btn btn-primary" type="submit">Preview medicines</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <div class="col-xl-6">
+    <section class="card h-100">
+      <div class="form-card-heading">
+        <span class="form-heading-icon" aria-hidden="true">2</span>
+        <div><h2>Import batches</h2><p>Import after the referenced medicines exist in the catalogue.</p></div>
+      </div>
+      <div class="card-body">
+        <p class="small text-muted">Required headers:</p>
+        <code class="d-block mb-3">medicine_name,batch_number,manufacturing_date,expiry_date,quantity_received,purchase_price</code>
+        <p class="small text-muted">Match by medicine name, ignoring letter case and surrounding spaces. Dates must use YYYY-MM-DD. Batch quantities start at the received amount.</p>
+        <form method="post" action="{{ url_for('bulk_import.preview') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <input type="hidden" name="import_type" value="batches">
+          <label class="form-label" for="batch-csv">Batch CSV file</label>
+          <input class="form-control mb-3" id="batch-csv" name="csv_file" type="file" accept=".csv,text/csv" required>
+          <button class="btn btn-primary" type="submit">Preview batches</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

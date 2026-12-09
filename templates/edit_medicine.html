@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Edit Medicine - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">CATALOGUE</span><h1>Edit Medicine</h1><p>Update information for {{ medicine.name }}.</p></div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('medicines.detail', medicine_id=medicine.id) }}">Cancel</a>
+</header>
+<section class="form-card card">
+  <div class="form-card-heading"><span class="form-heading-icon" aria-hidden="true">✎</span><div><h2>Medicine information</h2><p>Changes are reflected throughout your inventory.</p></div></div>
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+      <div class="col-md-6"><label class="form-label" for="medicine-name">Medicine name</label><input id="medicine-name" class="form-control" name="name" value="{{ medicine.name }}" required></div>
+      <div class="col-md-6"><label class="form-label" for="medicine-category">Category</label><input id="medicine-category" class="form-control" name="category" value="{{ medicine.category }}" required></div>
+      <div class="col-md-6"><label class="form-label" for="medicine-manufacturer">Manufacturer</label><input id="medicine-manufacturer" class="form-control" name="manufacturer" value="{{ medicine.manufacturer }}" required></div>
+      <div class="col-md-6"><label class="form-label" for="medicine-unit">Unit</label><input id="medicine-unit" class="form-control" name="unit" value="{{ medicine.unit }}" required></div>
+      <div class="col-md-4"><label class="form-label" for="medicine-purchase-price">Purchase price</label><input id="medicine-purchase-price" class="form-control" name="purchase_price" type="number" step="0.01" value="{{ medicine.purchase_price }}" required></div>
+      <div class="col-md-4"><label class="form-label" for="medicine-selling-price">Selling price</label><input id="medicine-selling-price" class="form-control" name="selling_price" type="number" step="0.01" value="{{ medicine.selling_price }}" required></div>
+      <div class="col-md-4"><label class="form-label" for="medicine-reorder-level">Reorder level</label><input id="medicine-reorder-level" class="form-control" name="reorder_level" type="number" value="{{ medicine.reorder_level }}" required></div>
+      <div class="col-12"><label class="form-label" for="medicine-description">Description</label><textarea id="medicine-description" class="form-control" name="description" rows="4">{{ medicine.description or '' }}</textarea></div>
+      <div class="col-12 form-actions"><a class="btn btn-light" href="{{ url_for('medicines.detail', medicine_id=medicine.id) }}">Cancel</a><button class="btn btn-primary" type="submit">Save changes</button></div>
+    </form>
+  </div>
+</section>
+{% endblock %}

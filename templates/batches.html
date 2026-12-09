@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Batches - MediStock{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><span class="page-eyebrow">INVENTORY OPERATIONS</span><h1>Batch Management</h1><p>Receive stock and keep expiry details up to date.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('bulk_import.index') }}">Import batch CSV</a>
+</header>
+
+<div class="row g-3 batch-layout">
+  <div class="col-xl-4">
+    <section class="card batch-create-card">
+      <div class="form-card-heading"><span class="form-heading-icon" aria-hidden="true">＋</span><div><h2>Receive a batch</h2><p>Record a new stock delivery.</p></div></div>
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+          <div class="mb-3"><label class="form-label" for="batch-medicine">Medicine</label><select class="form-select" name="medicine_id" id="batch-medicine" required><option value="">Select medicine</option>{% for medicine in medicines %}<option value="{{ medicine.id }}">{{ medicine.name }}</option>{% endfor %}</select></div>
+          <div class="mb-3"><label class="form-label" for="batch-number">Batch number</label><input class="form-control" name="batch_number" id="batch-number" required></div>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6"><label class="form-label" for="manufacturing-date">Manufacturing date</label><input class="form-control" name="manufacturing_date" id="manufacturing-date" type="date" required></div>
+            <div class="col-sm-6"><label class="form-label" for="expiry-date">Expiry date</label><input class="form-control" name="expiry_date" id="expiry-date" type="date" required></div>
+          </div>
+          <div class="mb-3"><label class="form-label" for="quantity-received">Quantity received</label><input class="form-control" name="quantity_received" id="quantity-received" type="number" min="1" required></div>
+          <div class="mb-4"><label class="form-label" for="batch-purchase-price">Purchase price</label><input class="form-control" name="purchase_price" id="batch-purchase-price" type="number" step="0.01" min="0" required></div>
+          <button class="btn btn-primary w-100" type="submit">Save batch</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-8">
+    <section class="table-card batch-table-card">
+      <div class="table-toolbar"><div><h2>Received batches</h2><p>Batch-level quantities and expiry dates</p></div><span class="table-toolbar-icon" aria-hidden="true">▤</span></div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Batch</th><th>Medicine</th><th>Expiry</th><th>Available</th><th>Received</th><th>Actions</th></tr></thead>
+          <tbody>
+            {% for batch in batches %}
+            <tr>
+              <td><strong class="medicine-name">{{ batch.batch_number }}</strong></td>
+              <td>{{ batch.medicine.name }}</td>
+              <td>{{ batch.expiry_date }}</td>
+              <td><span class="quantity-pill">{{ batch.available_quantity }}</span></td>
+              <td>{{ batch.quantity_received }}</td>
+              <td class="table-actions">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('batches.edit', batch_id=batch.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('batches.delete', batch_id=batch.id) }}" onsubmit="return confirm('Delete this batch?');">
+                  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete batch {{ batch.batch_number }}">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="table-empty-state"><span class="empty-state-icon" aria-hidden="true">▤</span><strong>No batches found</strong><span>Received batches will appear here.</span></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
